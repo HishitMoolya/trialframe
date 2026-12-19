@@ -1,0 +1,28 @@
+name: Checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo generate-lockfile
+      - run: cargo fmt --all
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo build --lib --locked --release --target wasm32-unknown-unknown
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core
+          retention-days: 2
+          path: |
+            Cargo.lock
+            src
+            tests
+            target/wasm32-unknown-unknown/release/trialframe.wasm
