@@ -1,0 +1,8 @@
+/target/
+/dist/
+.env*
+*.local.json
+*.log
+/preview.png
+/screens/
+.DS_Store
