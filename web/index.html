@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare paired AI outputs, inspect regressions, and test release thresholds locally with Rust and WebAssembly.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Trialframe · AI evaluations</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div class="brand"><img src="mark.svg" alt="" width="32" height="32">Trialframe</div>
+  <nav><a href="#overview" class="active">Overview</a><a href="#cases">Test cases</a></nav>
+  <div class="spacer"></div>
+  <span id="runtime"><i></i> Rust · WebAssembly</span>
+  <a class="link" href="https://github.com/HishitMoolya/trialframe" target="_blank" rel="noopener" data-icon="github">GitHub</a>
+ </div>
+</header>
+<main class="wrap" id="overview">
+ <div id="loading" role="status">Starting the local Rust engine…</div>
+ <div id="report" hidden>
+ <section class="heading">
+  <div>
+   <div class="crumb"><span id="suite"></span><span id="demo-tag">Synthetic demo</span></div>
+   <h1>Run comparison</h1>
+  </div>
+  <div class="actions">
+   <button id="importBtn" data-icon="upload">Import JSON</button>
+   <button class="primary" id="exportBtn" data-icon="download">Export report</button>
+  </div>
+ </section>
+ <div class="compare panel">
+  <div class="runs">
+   <div><span class="meta"><i class="dot base"></i>Baseline</span><strong id="baseline"></strong></div>
+   <button class="square" id="swap" data-icon="swap" title="Swap baseline and candidate" aria-label="Swap baseline and candidate"></button>
+   <div><span class="meta"><i class="dot cand"></i>Candidate</span><strong id="candidate"></strong></div>
+  </div>
+  <div class="release">
+   <button id="status"></button>
+   <button id="gatesBtn" data-icon="tune">Release gates</button>
+  </div>
+ </div>
+ <section id="kpis" aria-label="Run metrics"></section>
+ <section class="charts">
+  <div class="panel categories">
+   <div class="section-head"><h2>Pass rate by category</h2><div class="legend"><span><i class="dot base"></i>Baseline</span><span><i class="dot cand"></i>Candidate</span></div></div>
+   <div id="bars"></div>
+  </div>
+  <div class="panel outcomes">
+   <div class="section-head"><h2>Case outcomes</h2><button id="methodBtn" class="bare" data-icon="info" aria-label="How results are calculated"></button></div>
+   <div class="distribution"><div id="ring"><div><strong id="total"></strong><span>cases</span></div></div><div id="breakdown"></div></div>
+   <div class="significance"><span>Paired test <small>· McNemar</small></span><button id="pval" class="bare"></button></div>
+  </div>
+ </section>
+ <section class="panel cases" id="cases">
+   <div class="section-head"><h2>Test cases <span id="casecount"></span></h2>
+    <div class="filters">
+     <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Search cases" aria-label="Search cases"></label>
+     <select id="cat" aria-label="Filter by category"></select>
+     <select id="filter" aria-label="Filter by outcome">
+      <option value="">All outcomes</option><option value="regression">Regressions</option>
+      <option value="improved">Improvements</option><option value="stable_pass">Both passed</option>
+      <option value="stable_fail">Both failed</option><option value="critical">Critical failures</option>
+     </select>
+    </div>
+   </div>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>Test case</th><th>Category</th><th>Baseline</th><th>Candidate</th><th><button class="bare" id="sort">Latency ↕</button></th><th>Outcome</th><th aria-label="Inspect"></th></tr></thead>
+     <tbody id="rows"></tbody>
+    </table>
+   </div>
+   <div class="pages"><span id="range"></span><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></div>
+ </section>
+ <footer><span>Scored on this device · No model API calls</span><button class="bare" id="reset">Reload demo</button></footer>
+ </div>
+</main>
+<dialog id="modal">
+ <div class="section-head"><h2 id="modalTitle"></h2><button class="square" id="close" aria-label="Close" data-icon="x"></button></div>
+ <div id="body"></div>
+</dialog>
+<div id="toast" hidden role="status"></div>
+</body></html>

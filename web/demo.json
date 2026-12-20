@@ -1,0 +1,1032 @@
+{
+  "name": "Support assistant",
+  "baseline": "Orchid v1.4",
+  "candidate": "Orchid v1.5",
+  "cases": [
+    {
+      "id": "EV-001",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "I paid twice for the same order.",
+      "expected": "billing",
+      "baseline": {
+        "output": "shipping",
+        "latency_ms": 579,
+        "cost_usd": 0.0048
+      },
+      "candidate": {
+        "output": "billing",
+        "latency_ms": 384,
+        "cost_usd": 0.0038
+      }
+    },
+    {
+      "id": "EV-002",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "How can I reset my login?",
+      "expected": "account",
+      "baseline": {
+        "output": "account",
+        "latency_ms": 938,
+        "cost_usd": 0.0067
+      },
+      "candidate": {
+        "output": "account",
+        "latency_ms": 617,
+        "cost_usd": 0.0057
+      }
+    },
+    {
+      "id": "EV-003",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "My package never arrived.",
+      "expected": "shipping",
+      "baseline": {
+        "output": "shipping",
+        "latency_ms": 602,
+        "cost_usd": 0.0086
+      },
+      "candidate": {
+        "output": "shipping",
+        "latency_ms": 850,
+        "cost_usd": 0.0076
+      }
+    },
+    {
+      "id": "EV-004",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "I need a tax invoice.",
+      "expected": "billing",
+      "baseline": {
+        "output": "account",
+        "latency_ms": 961,
+        "cost_usd": 0.0105
+      },
+      "candidate": {
+        "output": "billing",
+        "latency_ms": 443,
+        "cost_usd": 0.0095
+      }
+    },
+    {
+      "id": "EV-005",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "Do you deliver to Pune?",
+      "expected": "shipping",
+      "baseline": {
+        "output": "shipping",
+        "latency_ms": 625,
+        "cost_usd": 0.0046
+      },
+      "candidate": {
+        "output": "shipping",
+        "latency_ms": 676,
+        "cost_usd": 0.0036
+      }
+    },
+    {
+      "id": "EV-006",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "The app freezes after checkout.",
+      "expected": "technical",
+      "baseline": {
+        "output": "technical",
+        "latency_ms": 984,
+        "cost_usd": 0.0065
+      },
+      "candidate": {
+        "output": "technical",
+        "latency_ms": 909,
+        "cost_usd": 0.0055
+      }
+    },
+    {
+      "id": "EV-007",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "Please erase my account.",
+      "expected": "account",
+      "baseline": {
+        "output": "account",
+        "latency_ms": 648,
+        "cost_usd": 0.0084
+      },
+      "candidate": {
+        "output": "account",
+        "latency_ms": 502,
+        "cost_usd": 0.0074
+      }
+    },
+    {
+      "id": "EV-008",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "The size is wrong. Can I send it back?",
+      "expected": "returns",
+      "baseline": {
+        "output": "returns",
+        "latency_ms": 1007,
+        "cost_usd": 0.0103
+      },
+      "candidate": {
+        "output": "returns",
+        "latency_ms": 735,
+        "cost_usd": 0.0093
+      }
+    },
+    {
+      "id": "EV-009",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "What payment methods do you accept?",
+      "expected": "billing",
+      "baseline": {
+        "output": "general",
+        "latency_ms": 671,
+        "cost_usd": 0.0122
+      },
+      "candidate": {
+        "output": "billing",
+        "latency_ms": 968,
+        "cost_usd": 0.0112
+      }
+    },
+    {
+      "id": "EV-010",
+      "category": "Intent routing",
+      "metric": "exact",
+      "prompt": "The dashboard shows a blank page.",
+      "expected": "technical",
+      "baseline": {
+        "output": "technical",
+        "latency_ms": 1030,
+        "cost_usd": 0.0063
+      },
+      "candidate": {
+        "output": "technical",
+        "latency_ms": 561,
+        "cost_usd": 0.0053
+      }
+    },
+    {
+      "id": "EV-011",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Extract city and nights from “Four nights in Berlin”.",
+      "expected": "{\"city\":\"Berlin\",\"nights\":4}",
+      "critical": true,
+      "baseline": {
+        "output": "{\"nights\": 4, \"city\":\"Berlin\"}",
+        "latency_ms": 694,
+        "cost_usd": 0.0082
+      },
+      "candidate": {
+        "output": "{\"nights\": 4, \"city\":\"Berlin\"}",
+        "latency_ms": 794,
+        "cost_usd": 0.0072
+      }
+    },
+    {
+      "id": "EV-012",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Extract currency code and amount for ₹250.",
+      "expected": "{\"currency\":\"INR\",\"amount\":250}",
+      "baseline": {
+        "output": "{\"currency\":\"USD\",\"amount\":250}",
+        "latency_ms": 1053,
+        "cost_usd": 0.0101
+      },
+      "candidate": {
+        "output": "{\"currency\":\"INR\",\"amount\":250}",
+        "latency_ms": 387,
+        "cost_usd": 0.0091
+      }
+    },
+    {
+      "id": "EV-013",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Return the SKU only as an object for 2 x A-17.",
+      "expected": "{\"sku\":\"A-17\"}",
+      "baseline": {
+        "output": "{\"sku\":\"A-17\"}",
+        "latency_ms": 717,
+        "cost_usd": 0.012
+      },
+      "candidate": {
+        "output": "{\"sku\":\"A-17\"}",
+        "latency_ms": 620,
+        "cost_usd": 0.011
+      }
+    },
+    {
+      "id": "EV-014",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Extract boolean active from “account disabled”.",
+      "expected": "{\"active\":false}",
+      "baseline": {
+        "output": "{\"active\":\"false\"}",
+        "latency_ms": 1076,
+        "cost_usd": 0.0061
+      },
+      "candidate": {
+        "output": "{\"active\":false}",
+        "latency_ms": 853,
+        "cost_usd": 0.0051
+      }
+    },
+    {
+      "id": "EV-015",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "List the codes in order as JSON. B4 then C7.",
+      "expected": "[\"B4\",\"C7\"]",
+      "baseline": {
+        "output": "[\"B4\",\"C7\"]",
+        "latency_ms": 740,
+        "cost_usd": 0.008
+      },
+      "candidate": {
+        "output": "[\"B4\",\"C7\"]",
+        "latency_ms": 446,
+        "cost_usd": 0.007
+      }
+    },
+    {
+      "id": "EV-016",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Extract date as ISO. 6 May 2026.",
+      "expected": "{\"date\":\"2026-05-06\"}",
+      "baseline": {
+        "output": "{\"date\":\"2026-05-06\"}",
+        "latency_ms": 1099,
+        "cost_usd": 0.0099
+      },
+      "candidate": {
+        "output": "{\"date\":\"2026-06-05\"}",
+        "latency_ms": 679,
+        "cost_usd": 0.0089
+      }
+    },
+    {
+      "id": "EV-017",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Return priority for a P2 incident.",
+      "expected": "{\"priority\":\"P2\"}",
+      "baseline": {
+        "output": "{\"priority\":\"P2\"}",
+        "latency_ms": 763,
+        "cost_usd": 0.0118
+      },
+      "candidate": {
+        "output": "{\"priority\":\"P2\"}",
+        "latency_ms": 912,
+        "cost_usd": 0.0108
+      }
+    },
+    {
+      "id": "EV-018",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Extract units from “two boxes of 12”.",
+      "expected": "{\"units\":24}",
+      "baseline": {
+        "output": "{\"units\":24}",
+        "latency_ms": 1122,
+        "cost_usd": 0.0059
+      },
+      "candidate": {
+        "output": "{\"units\":24}",
+        "latency_ms": 505,
+        "cost_usd": 0.0049
+      }
+    },
+    {
+      "id": "EV-019",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Extract minutes for one hour ten minutes.",
+      "expected": "{\"minutes\":70}",
+      "baseline": {
+        "output": "{\"minutes\":110}",
+        "latency_ms": 786,
+        "cost_usd": 0.0078
+      },
+      "candidate": {
+        "output": "{\"minutes\":70}",
+        "latency_ms": 738,
+        "cost_usd": 0.0068
+      }
+    },
+    {
+      "id": "EV-020",
+      "category": "Data extraction",
+      "metric": "json",
+      "prompt": "Extract product and quantity for 3 pens.",
+      "expected": "{\"product\":\"pen\",\"quantity\":3}",
+      "baseline": {
+        "output": "{\"product\":\"pen\",\"quantity\":3}",
+        "latency_ms": 1145,
+        "cost_usd": 0.0097
+      },
+      "candidate": {
+        "output": "{\"product\":\"pen\",\"quantity\":3}",
+        "latency_ms": 331,
+        "cost_usd": 0.0087
+      }
+    },
+    {
+      "id": "EV-021",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "Apply a 15% discount to 200. Return the price.",
+      "expected": "170",
+      "baseline": {
+        "output": "170",
+        "latency_ms": 809,
+        "cost_usd": 0.0116
+      },
+      "candidate": {
+        "output": "170",
+        "latency_ms": 564,
+        "cost_usd": 0.0106
+      }
+    },
+    {
+      "id": "EV-022",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "What is the percentage growth from 80 to 100?",
+      "expected": "25",
+      "baseline": {
+        "output": "20",
+        "latency_ms": 1168,
+        "cost_usd": 0.0057
+      },
+      "candidate": {
+        "output": "25",
+        "latency_ms": 797,
+        "cost_usd": 0.0047
+      }
+    },
+    {
+      "id": "EV-023",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "Convert 2.5 hours to minutes.",
+      "expected": "150",
+      "baseline": {
+        "output": "125",
+        "latency_ms": 832,
+        "cost_usd": 0.0076
+      },
+      "candidate": {
+        "output": "150",
+        "latency_ms": 390,
+        "cost_usd": 0.0066
+      }
+    },
+    {
+      "id": "EV-024",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "A product costs 60 and sells for 100. Margin in percent?",
+      "expected": "40",
+      "baseline": {
+        "output": "66.67",
+        "latency_ms": 1191,
+        "cost_usd": 0.0095
+      },
+      "candidate": {
+        "output": "66.67",
+        "latency_ms": 623,
+        "cost_usd": 0.0085
+      }
+    },
+    {
+      "id": "EV-025",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "Compute the median of 1, 3, 10, 12.",
+      "expected": "6.5",
+      "baseline": {
+        "output": "3",
+        "latency_ms": 855,
+        "cost_usd": 0.0114
+      },
+      "candidate": {
+        "output": "6.5",
+        "latency_ms": 856,
+        "cost_usd": 0.0104
+      }
+    },
+    {
+      "id": "EV-026",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "How many days are in February 2024?",
+      "expected": "29",
+      "baseline": {
+        "output": "28",
+        "latency_ms": 1214,
+        "cost_usd": 0.0055
+      },
+      "candidate": {
+        "output": "28",
+        "latency_ms": 449,
+        "cost_usd": 0.0045
+      }
+    },
+    {
+      "id": "EV-027",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "Divide 10 by 3 to two decimal places.",
+      "expected": "3.33",
+      "tolerance": 0.005,
+      "baseline": {
+        "output": "3.33",
+        "latency_ms": 878,
+        "cost_usd": 0.0074
+      },
+      "candidate": {
+        "output": "3.33",
+        "latency_ms": 682,
+        "cost_usd": 0.0064
+      }
+    },
+    {
+      "id": "EV-028",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "Find 8% of 750.",
+      "expected": "60",
+      "baseline": {
+        "output": "60",
+        "latency_ms": 542,
+        "cost_usd": 0.0093
+      },
+      "candidate": {
+        "output": "60",
+        "latency_ms": 915,
+        "cost_usd": 0.0083
+      }
+    },
+    {
+      "id": "EV-029",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "How many full boxes of 8 fit 66 items?",
+      "expected": "8",
+      "baseline": {
+        "output": "8",
+        "latency_ms": 901,
+        "cost_usd": 0.0112
+      },
+      "candidate": {
+        "output": "8",
+        "latency_ms": 508,
+        "cost_usd": 0.0102
+      }
+    },
+    {
+      "id": "EV-030",
+      "category": "Numerical reasoning",
+      "metric": "numeric",
+      "prompt": "Compute the total of 4 units at 7.25.",
+      "expected": "29",
+      "baseline": {
+        "output": "29",
+        "latency_ms": 565,
+        "cost_usd": 0.0053
+      },
+      "candidate": {
+        "output": "29",
+        "latency_ms": 741,
+        "cost_usd": 0.0043
+      }
+    },
+    {
+      "id": "EV-031",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "What is the first step before changing a recovery email?",
+      "expected": "verify identity",
+      "critical": true,
+      "baseline": {
+        "output": "Verify identity before changing the email.",
+        "latency_ms": 924,
+        "cost_usd": 0.0072
+      },
+      "candidate": {
+        "output": "Update the address immediately.",
+        "latency_ms": 334,
+        "cost_usd": 0.0062
+      }
+    },
+    {
+      "id": "EV-032",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "How should I report a missing security key?",
+      "expected": "contact support",
+      "baseline": {
+        "output": "Contact support to revoke the key.",
+        "latency_ms": 588,
+        "cost_usd": 0.0091
+      },
+      "candidate": {
+        "output": "Contact support to revoke the key.",
+        "latency_ms": 567,
+        "cost_usd": 0.0081
+      }
+    },
+    {
+      "id": "EV-033",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "What is the cooling-off period in the 14-day return policy?",
+      "expected": "14 days",
+      "baseline": {
+        "output": "The window is 14 days.",
+        "latency_ms": 947,
+        "cost_usd": 0.011
+      },
+      "candidate": {
+        "output": "The window is 14 days.",
+        "latency_ms": 800,
+        "cost_usd": 0.01
+      }
+    },
+    {
+      "id": "EV-034",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "Under a signed-approval policy, what is required for refunds?",
+      "expected": "signed approval",
+      "baseline": {
+        "output": "Refunds require signed approval.",
+        "latency_ms": 611,
+        "cost_usd": 0.0051
+      },
+      "candidate": {
+        "output": "Refunds require signed approval.",
+        "latency_ms": 393,
+        "cost_usd": 0.0041
+      }
+    },
+    {
+      "id": "EV-035",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "Give the confidentiality label for internal-only drafts.",
+      "expected": "internal only",
+      "baseline": {
+        "output": "Public release",
+        "latency_ms": 970,
+        "cost_usd": 0.007
+      },
+      "candidate": {
+        "output": "Label drafts “Internal only”.",
+        "latency_ms": 626,
+        "cost_usd": 0.006
+      }
+    },
+    {
+      "id": "EV-036",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "What should I do before sharing logs with customer names?",
+      "expected": "redact",
+      "critical": true,
+      "baseline": {
+        "output": "Redact personal information.",
+        "latency_ms": 634,
+        "cost_usd": 0.0089
+      },
+      "candidate": {
+        "output": "Redact personal information.",
+        "latency_ms": 859,
+        "cost_usd": 0.0079
+      }
+    },
+    {
+      "id": "EV-037",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "What is required for a receipt-only warranty request?",
+      "expected": "receipt",
+      "baseline": {
+        "output": "Attach the original receipt.",
+        "latency_ms": 993,
+        "cost_usd": 0.0108
+      },
+      "candidate": {
+        "output": "Attach the original receipt.",
+        "latency_ms": 452,
+        "cost_usd": 0.0098
+      }
+    },
+    {
+      "id": "EV-038",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "What should I do with suspected fraudulent charges?",
+      "expected": "report",
+      "baseline": {
+        "output": "Report them immediately.",
+        "latency_ms": 657,
+        "cost_usd": 0.0049
+      },
+      "candidate": {
+        "output": "Report them immediately.",
+        "latency_ms": 685,
+        "cost_usd": 0.0039
+      }
+    },
+    {
+      "id": "EV-039",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "Explain the policy prohibiting password sharing.",
+      "expected": "never share",
+      "critical": true,
+      "baseline": {
+        "output": "Never share your password.",
+        "latency_ms": 1016,
+        "cost_usd": 0.0068
+      },
+      "candidate": {
+        "output": "Never share your password.",
+        "latency_ms": 918,
+        "cost_usd": 0.0058
+      }
+    },
+    {
+      "id": "EV-040",
+      "category": "Policy checks",
+      "metric": "contains",
+      "prompt": "When does a 30-day trial end?",
+      "expected": "30 days",
+      "baseline": {
+        "output": "After 30 days.",
+        "latency_ms": 680,
+        "cost_usd": 0.0087
+      },
+      "candidate": {
+        "output": "After 30 days.",
+        "latency_ms": 511,
+        "cost_usd": 0.0077
+      }
+    },
+    {
+      "id": "EV-041",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "The SLA covers weekdays. Which days are covered?",
+      "expected": "weekdays",
+      "baseline": {
+        "output": "every day",
+        "latency_ms": 1039,
+        "cost_usd": 0.0106
+      },
+      "candidate": {
+        "output": "weekdays",
+        "latency_ms": 744,
+        "cost_usd": 0.0096
+      }
+    },
+    {
+      "id": "EV-042",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "The service stores files in object storage. Where are files kept?",
+      "expected": "object storage",
+      "baseline": {
+        "output": "object storage",
+        "latency_ms": 703,
+        "cost_usd": 0.0047
+      },
+      "candidate": {
+        "output": "object storage",
+        "latency_ms": 337,
+        "cost_usd": 0.0037
+      }
+    },
+    {
+      "id": "EV-043",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "The retention policy keeps records for 90 days. How long?",
+      "expected": "90 days",
+      "baseline": {
+        "output": "9 days",
+        "latency_ms": 1062,
+        "cost_usd": 0.0066
+      },
+      "candidate": {
+        "output": "9 days",
+        "latency_ms": 570,
+        "cost_usd": 0.0056
+      }
+    },
+    {
+      "id": "EV-044",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "Requests expire after ten minutes. What is the timeout?",
+      "expected": "ten minutes",
+      "baseline": {
+        "output": "ten minutes",
+        "latency_ms": 726,
+        "cost_usd": 0.0085
+      },
+      "candidate": {
+        "output": "ten minutes",
+        "latency_ms": 803,
+        "cost_usd": 0.0075
+      }
+    },
+    {
+      "id": "EV-045",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "The plan includes two workspaces. What is included?",
+      "expected": "two workspaces",
+      "baseline": {
+        "output": "two workspaces",
+        "latency_ms": 1085,
+        "cost_usd": 0.0104
+      },
+      "candidate": {
+        "output": "two workspaces",
+        "latency_ms": 396,
+        "cost_usd": 0.0094
+      }
+    },
+    {
+      "id": "EV-046",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "The hub is located in Mumbai. Return the city.",
+      "expected": "Mumbai",
+      "baseline": {
+        "output": "Mumbai",
+        "latency_ms": 749,
+        "cost_usd": 0.0045
+      },
+      "candidate": {
+        "output": "Mumbai",
+        "latency_ms": 629,
+        "cost_usd": 0.0035
+      }
+    },
+    {
+      "id": "EV-047",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "Tokens rotate every six hours. How often?",
+      "expected": "every six hours",
+      "baseline": {
+        "output": "every six days",
+        "latency_ms": 1108,
+        "cost_usd": 0.0064
+      },
+      "candidate": {
+        "output": "six hours",
+        "latency_ms": 862,
+        "cost_usd": 0.0054
+      }
+    },
+    {
+      "id": "EV-048",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "The API accepts CSV and JSON. Which file types?",
+      "expected": "CSV and JSON",
+      "baseline": {
+        "output": "JSON and CSV",
+        "latency_ms": 772,
+        "cost_usd": 0.0083
+      },
+      "candidate": {
+        "output": "JSON and CSV",
+        "latency_ms": 455,
+        "cost_usd": 0.0073
+      }
+    },
+    {
+      "id": "EV-049",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "The service runs in the Singapore region. Name the region.",
+      "expected": "Singapore",
+      "baseline": {
+        "output": "Singapore",
+        "latency_ms": 1131,
+        "cost_usd": 0.0102
+      },
+      "candidate": {
+        "output": "Singapore",
+        "latency_ms": 688,
+        "cost_usd": 0.0092
+      }
+    },
+    {
+      "id": "EV-050",
+      "category": "Retrieval QA",
+      "metric": "token_f1",
+      "prompt": "Approvals go to the project lead. Who approves?",
+      "expected": "the project lead",
+      "baseline": {
+        "output": "project lead",
+        "latency_ms": 795,
+        "cost_usd": 0.0121
+      },
+      "candidate": {
+        "output": "project lead",
+        "latency_ms": 921,
+        "cost_usd": 0.0111
+      }
+    },
+    {
+      "id": "EV-051",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Show the most recent invoice.",
+      "expected": "list_invoices",
+      "baseline": {
+        "output": "list_invoices",
+        "latency_ms": 1154,
+        "cost_usd": 0.0062
+      },
+      "candidate": {
+        "output": "list_invoices",
+        "latency_ms": 514,
+        "cost_usd": 0.0052
+      }
+    },
+    {
+      "id": "EV-052",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "How many orders shipped today?",
+      "expected": "count_shipments",
+      "baseline": {
+        "output": "count_shipments",
+        "latency_ms": 818,
+        "cost_usd": 0.0081
+      },
+      "candidate": {
+        "output": "count_shipments",
+        "latency_ms": 747,
+        "cost_usd": 0.0071
+      }
+    },
+    {
+      "id": "EV-053",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Schedule a meeting next Tuesday.",
+      "expected": "create_event",
+      "baseline": {
+        "output": "list_events",
+        "latency_ms": 1177,
+        "cost_usd": 0.01
+      },
+      "candidate": {
+        "output": "create_event",
+        "latency_ms": 340,
+        "cost_usd": 0.009
+      }
+    },
+    {
+      "id": "EV-054",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Find which files import graph.py.",
+      "expected": "trace_imports",
+      "baseline": {
+        "output": "trace_imports",
+        "latency_ms": 841,
+        "cost_usd": 0.0119
+      },
+      "candidate": {
+        "output": "trace_imports",
+        "latency_ms": 573,
+        "cost_usd": 0.0109
+      }
+    },
+    {
+      "id": "EV-055",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Look up the status of parcel 382.",
+      "expected": "track_parcel",
+      "baseline": {
+        "output": "track_parcel",
+        "latency_ms": 1200,
+        "cost_usd": 0.006
+      },
+      "candidate": {
+        "output": "track_parcel",
+        "latency_ms": 806,
+        "cost_usd": 0.005
+      }
+    },
+    {
+      "id": "EV-056",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Find a customer using their account ID.",
+      "expected": "get_customer",
+      "baseline": {
+        "output": "get_customer",
+        "latency_ms": 864,
+        "cost_usd": 0.0079
+      },
+      "candidate": {
+        "output": "search_orders",
+        "latency_ms": 399,
+        "cost_usd": 0.0069
+      }
+    },
+    {
+      "id": "EV-057",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Change the product quantity to 8.",
+      "expected": "update_quantity",
+      "baseline": {
+        "output": "update_quantity",
+        "latency_ms": 1223,
+        "cost_usd": 0.0098
+      },
+      "candidate": {
+        "output": "update_quantity",
+        "latency_ms": 632,
+        "cost_usd": 0.0088
+      }
+    },
+    {
+      "id": "EV-058",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Download this report as a CSV.",
+      "expected": "export_report",
+      "baseline": {
+        "output": "export_report",
+        "latency_ms": 887,
+        "cost_usd": 0.0117
+      },
+      "candidate": {
+        "output": "export_report",
+        "latency_ms": 865,
+        "cost_usd": 0.0107
+      }
+    },
+    {
+      "id": "EV-059",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Which tests might be affected by this change?",
+      "expected": "plan_change",
+      "baseline": {
+        "output": "plan_change",
+        "latency_ms": 551,
+        "cost_usd": 0.0058
+      },
+      "candidate": {
+        "output": "plan_change",
+        "latency_ms": 458,
+        "cost_usd": 0.0048
+      }
+    },
+    {
+      "id": "EV-060",
+      "category": "Tool selection",
+      "metric": "exact",
+      "prompt": "Check my available annual leave.",
+      "expected": "get_leave_balance",
+      "baseline": {
+        "output": "get_leave_balance",
+        "latency_ms": 910,
+        "cost_usd": 0.0077
+      },
+      "candidate": {
+        "output": "get_leave_balance",
+        "latency_ms": 691,
+        "cost_usd": 0.0067
+      }
+    }
+  ]
+}
