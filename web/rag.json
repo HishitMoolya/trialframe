@@ -1,0 +1,39 @@
+{
+  "name": "Policy QA",
+  "baseline": "Retriever A",
+  "candidate": "Retriever B",
+  "cases": [
+    {
+      "id": "RAG-01",
+      "category": "Retrieval QA",
+      "metric": "exact",
+      "prompt": "How many days are records kept? Reply with only the number.",
+      "expected": "90",
+      "relevant_ids": ["retention"],
+      "baseline": {
+        "output": "30", "latency_ms": 615, "cost_usd": 0,
+        "retrieved": [{"id":"returns","text":"Unused items can be returned within 30 days."}]
+      },
+      "candidate": {
+        "output": "90", "latency_ms": 426, "cost_usd": 0,
+        "retrieved": [{"id":"retention","text":"We keep records for 90 days."}]
+      }
+    },
+    {
+      "id": "RAG-02",
+      "category": "Retrieval QA",
+      "metric": "contains",
+      "prompt": "Where is the support desk located?",
+      "expected": "Mumbai",
+      "relevant_ids": ["location"],
+      "baseline": {
+        "output": "Mumbai", "latency_ms": 341, "cost_usd": 0,
+        "retrieved": [{"id":"location","text":"Our support desk is in Mumbai."}]
+      },
+      "candidate": {
+        "output": "Mumbai, floor 7", "latency_ms": 375, "cost_usd": 0,
+        "retrieved": [{"id":"hours","text":"Support is open on weekdays."},{"id":"location","text":"Our support desk is in Mumbai."}]
+      }
+    }
+  ]
+}

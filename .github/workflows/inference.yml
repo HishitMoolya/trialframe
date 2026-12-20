@@ -1,0 +1,33 @@
+name: Local inference
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/live.mjs', 'tests/ollama.mjs', '.github/workflows/inference.yml']
+permissions:
+  contents: read
+jobs:
+  ollama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      ollama:
+        image: ollama/ollama:0.6.8
+        ports:
+          - 11434:11434
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install two small local models
+        run: |
+          for model in smollm2:135m qwen2.5:0.5b; do
+            curl -fsS --retry 2 http://127.0.0.1:11434/api/pull -d "{\"model\":\"$model\",\"stream\":false}" | jq -e '.status == "success"'
+          done
+      - name: Generate answers and structured reviews on CPU
+        run: node tests/ollama.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inference
+          path: ollama.local.json
+          retention-days: 3
