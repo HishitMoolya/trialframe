@@ -114,6 +114,10 @@ with sync_playwright() as p:
     page.locator("#run").click()
     expect(page.locator("#suite")).to_have_text("Custom question")
     assert len(sent) == 12
+    page.goto(f"http://127.0.0.1:{server.server_port}/#recorded")
+    page.reload()
+    expect(page.locator("#suite")).to_contain_text("Recorded Ollama run")
+    expect(page.locator("#total")).to_have_text("2")
     assert not errors, errors
     browser.close()
 server.shutdown()

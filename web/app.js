@@ -1,7 +1,7 @@
 import { evaluator } from './engine.mjs';
 
 import { runner } from './runner.mjs';
-let ragSample;
+let ragSample, replaySample;
 const $ = id => document.getElementById(id);
 const make = (type, text, cls) => {
   const node = document.createElement(type);
@@ -311,12 +311,14 @@ document.querySelectorAll('nav a').forEach(el=>el.onclick=()=>{
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a===el));
 });
 async function bootstrap(){
-  const [wasm,sample,rag]=await Promise.all([fetch('./trialframe.wasm'),fetch('./demo.json'),fetch('./rag.json')]);
+  const [wasm,sample,rag,replay]=await Promise.all([fetch('./trialframe.wasm'),fetch('./demo.json'),fetch('./rag.json'),fetch('./replay.json')]);
+  replaySample=await replay.json();
   ragSample=await rag.json();
   if(!wasm.ok||!sample.ok) throw Error('Unable to load the application assets.');
   score=await evaluator(await wasm.arrayBuffer());
   demoText=await sample.text();
-  activate(demoText,true);
+  if (location.hash==='#recorded') replayRun();
+  else activate(demoText,true);
 }
 bootstrap().catch(e=>{$('loading').textContent='Unable to start Trialframe. '+e.message;});
 
@@ -375,7 +377,7 @@ function showEvidence(body,obs,e,c,passed){
     const j=obs.judge;
     body.append(make('h3','Judge · '+j.model+' · '+j.score+' / 4'),make('p',j.reason));
     for(const claim of j.unsupported_claims) body.append(make('p','Unsupported claim · '+claim,'risk'));
-    if(j.score>=3 && (e.unmatched_numbers || !passed)) {
+    if(j.score>=3 && (e.unmatched_numbers || !passed || e.unsupported_claims)) {
       body.append(make('p','Check the evidence manually. A high judge score can miss unsupported details.'));
     }
   }
@@ -394,8 +396,8 @@ function evidenceHelp(){
 }
 function openRunner(judgeOnly){
   const body=modal(judgeOnly?'LLM-as-a-judge':'Run models');
-  runner({body,dialog:$('modal'),suite,sample:ragSample,judgeOnly,apply:(data,only)=>{
-    const synthetic=only && (isDemo || data.name===ragSample.name);
+  runner({body,dialog:$('modal'),suite,sample:ragSample,judgeOnly,apply:(data,only,sample)=>{
+    const synthetic=only && (isDemo || sample);
     activate(JSON.stringify(data),synthetic);
     message(only?'Judge reviews loaded':'Live comparison complete');
   }});
@@ -403,13 +405,11 @@ function openRunner(judgeOnly){
 $('liveBtn').onclick=()=>openRunner(false);
 $('reviewBtn').onclick=()=>openRunner(true);
 $('auditHelp').onclick=evidenceHelp;
-$('replay').onclick=async()=>{
-  try {
-    const response=await fetch('./replay.json');
-    if(!response.ok) throw Error();
-    const data=await response.json();
-    data.name='Policy QA · Recorded Ollama run';
-    activate(JSON.stringify(data));
-    message('Recorded on CPU · Inspect RAG-02');
-  } catch {message('Unable to load the recorded run.');}
-};
+function replayRun(){
+  activate(JSON.stringify({...replaySample,name:'Policy QA · Recorded Ollama run'}));
+  message('Recorded on CPU · Inspect RAG-02');
+}
+$('replay').onclick=replayRun;
+window.addEventListener('hashchange',()=>{
+  if (location.hash==='#recorded' && replaySample) replayRun();
+});

@@ -148,7 +148,7 @@ export function runner({body, dialog, suite, sample, judgeOnly, apply}) {
         activity.textContent = n+' / '+total+' · '+label;
       });
       if (!dialog.open || !form.isConnected) return;
-      apply(result,only());
+      apply(result,only(),$('source').value==='sample');
       dialog.close();
     } catch (error) {
       if (controller.signal.aborted) return;
