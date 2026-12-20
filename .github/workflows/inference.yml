@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Install two small local models
         run: |
-          for model in smollm2:135m qwen2.5:0.5b; do
+          for model in smollm2:135m qwen2.5:1.5b; do
             curl -fsS --retry 2 http://127.0.0.1:11434/api/pull -d "{\"model\":\"$model\",\"stream\":false}" | jq -e '.status == "success"'
           done
       - name: Generate answers and structured reviews on CPU

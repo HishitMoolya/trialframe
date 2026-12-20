@@ -7,8 +7,8 @@ const schema = {
   type: 'object', additionalProperties: false,
   properties: {
     score: {type: 'integer', enum: [0, 1, 2, 3, 4]},
-    reason: {type: 'string'},
-    unsupported_claims: {type: 'array', items: {type: 'string'}}
+    reason: {type: 'string', minLength:1},
+    unsupported_claims: {type: 'array', maxItems:10, items: {type: 'string', minLength:1}}
   },
   required: ['score','reason','unsupported_claims']
 };
@@ -19,7 +19,7 @@ const rubric = [
   '1 = mostly wrong or unsupported. 0 = wrong, unrelated or empty.',
   'Return JSON only with integer score, one short reason, and unsupported_claims, an array of strings.',
   'List concrete factual assertions unsupported by the passages, or by the reference if passages are absent.',
-  'Use [] when none. Do not invent claims. An omission alone is not an unsupported claim.'
+  'Use an empty array [] when none. Always justify the score with a nonempty reason. Do not invent claims. An omission alone is not an unsupported claim.'
 ].join(' ');
 
 export function parseReview(raw, model) {
@@ -67,7 +67,11 @@ async function chat(plan, model, system, data, grading, signal) {
     body.max_tokens = grading ? 512 : 256;
     if (grading) {
       body.provider = {require_parameters:true};
-      body.response_format = {type:'json_schema', json_schema:{name:'review',strict:true,schema}};
+      // Some hosted providers support only the core JSON schema keywords.
+      const hosted = structuredClone(schema);
+      hosted.properties.reason = {type:'string'};
+      hosted.properties.unsupported_claims = {type:'array',items:{type:'string'}};
+      body.response_format = {type:'json_schema', json_schema:{name:'review',strict:true,schema:hosted}};
     }
   } else {
     body.options = {temperature:0, num_predict:grading ? 512 : 256};
