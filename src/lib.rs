@@ -1,4 +1,5 @@
 //! One scorer for the native command line and the browser.
+pub mod evidence;
 mod metrics;
 #[cfg(target_arch = "wasm32")]
 mod wasm;
@@ -29,6 +30,10 @@ pub struct Gates {
     pub max_cost_usd: f64,
     pub max_regressions: usize,
     pub block_critical: bool,
+    #[serde(default)]
+    pub min_judge_score: Option<u8>,
+    #[serde(default)]
+    pub block_flags: bool,
 }
 
 impl Default for Gates {
@@ -39,6 +44,8 @@ impl Default for Gates {
             max_cost_usd: 1.,
             max_regressions: 3,
             block_critical: true,
+            min_judge_score: None,
+            block_flags: false,
         }
     }
 }
@@ -59,18 +66,22 @@ pub struct Case {
     pub threshold: Option<f64>,
     #[serde(default)]
     pub tolerance: Option<f64>,
+    pub relevant_ids: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Observation {
     pub output: String,
+    pub retrieved: Option<Vec<evidence::Passage>>,
+    pub judge: Option<evidence::Judgment>,
     pub latency_ms: u32,
     pub cost_usd: f64,
 }
 
 #[derive(Serialize)]
 pub struct Verdict {
+    pub evidence: evidence::Evidence,
     pub score: f64,
     pub passed: bool,
 }
@@ -93,6 +104,7 @@ pub struct Slice {
 
 #[derive(Serialize)]
 pub struct Summary {
+    pub audit: evidence::Audit,
     pub passed: usize,
     pub pass_pct: f64,
     pub p95_ms: u32,
@@ -129,6 +141,7 @@ fn verdict(case: &Case, obs: &Observation, threshold: f64) -> Result<Verdict, St
         case.tolerance.unwrap_or(0.),
     )?;
     Ok(Verdict {
+        evidence: evidence::inspect(case, obs)?,
         score,
         passed: score >= threshold,
     })
@@ -149,7 +162,15 @@ fn summarize(data: &Dataset, rows: &[Row], candidate: bool) -> Summary {
         cost += (obs.cost_usd * 1e9).round() as u64;
     }
     latency.sort_unstable();
+    let audit = evidence::Audit::summarize(rows.iter().map(|row| {
+        if candidate {
+            &row.candidate.evidence
+        } else {
+            &row.baseline.evidence
+        }
+    }));
     Summary {
+        audit,
         passed,
         pass_pct: 100.0 * passed as f64 / rows.len() as f64,
         p95_ms: latency[(95 * rows.len()).div_ceil(100) - 1],
@@ -172,6 +193,9 @@ pub fn evaluate(data: &Dataset) -> Result<Report, String> {
     if !(0.0..=100.).contains(&g.min_pass_pct) || !g.max_cost_usd.is_finite() || g.max_cost_usd < 0.
     {
         return Err("Invalid pass rate or cost limit.".into());
+    }
+    if g.min_judge_score.is_some_and(|n| n > 4) {
+        return Err("Minimum judge score must be 0–4.".into());
     }
     let mut ids = HashSet::new();
     let mut categories = BTreeMap::<String, Slice>::new();
@@ -259,6 +283,22 @@ pub fn evaluate(data: &Dataset) -> Result<Report, String> {
     }
     if g.block_critical && critical_failures > 0 {
         blockers.push("Critical case failed");
+    }
+    if let Some(min) = g.min_judge_score {
+        if candidate.audit.judged != rows.len() {
+            blockers.push("Incomplete judge coverage");
+        }
+        if rows.iter().any(|r| {
+            r.candidate
+                .evidence
+                .judge_score
+                .is_some_and(|score| score < min)
+        }) {
+            blockers.push("Judge score below floor");
+        }
+    }
+    if g.block_flags && candidate.audit.flagged > 0 {
+        blockers.push("Review flagged answers");
     }
     Ok(Report {
         total: rows.len(),

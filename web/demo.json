@@ -692,171 +692,361 @@
       "id": "EV-041",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "The SLA covers weekdays. Which days are covered?",
+      "prompt": "Which days are covered?",
       "expected": "weekdays",
       "baseline": {
         "output": "every day",
         "latency_ms": 1039,
-        "cost_usd": 0.0106
+        "cost_usd": 0.0106,
+        "retrieved": [
+          {
+            "id": "KB-102",
+            "text": "The service stores files in object storage."
+          }
+        ]
       },
       "candidate": {
         "output": "weekdays",
         "latency_ms": 744,
-        "cost_usd": 0.0096
-      }
+        "cost_usd": 0.0096,
+        "retrieved": [
+          {
+            "id": "KB-101",
+            "text": "The SLA covers weekdays."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-101"
+      ]
     },
     {
       "id": "EV-042",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "The service stores files in object storage. Where are files kept?",
+      "prompt": "Where are files kept?",
       "expected": "object storage",
       "baseline": {
         "output": "object storage",
         "latency_ms": 703,
-        "cost_usd": 0.0047
+        "cost_usd": 0.0047,
+        "retrieved": [
+          {
+            "id": "KB-103",
+            "text": "The retention policy keeps records for 90 days."
+          },
+          {
+            "id": "KB-102",
+            "text": "The service stores files in object storage."
+          }
+        ]
       },
       "candidate": {
         "output": "object storage",
         "latency_ms": 337,
-        "cost_usd": 0.0037
-      }
+        "cost_usd": 0.0037,
+        "retrieved": [
+          {
+            "id": "KB-103",
+            "text": "The retention policy keeps records for 90 days."
+          },
+          {
+            "id": "KB-102",
+            "text": "The service stores files in object storage."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-102"
+      ]
     },
     {
       "id": "EV-043",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "The retention policy keeps records for 90 days. How long?",
+      "prompt": "How long?",
       "expected": "90 days",
       "baseline": {
         "output": "9 days",
         "latency_ms": 1062,
-        "cost_usd": 0.0066
+        "cost_usd": 0.0066,
+        "retrieved": [
+          {
+            "id": "KB-104",
+            "text": "Requests expire after ten minutes."
+          },
+          {
+            "id": "KB-103",
+            "text": "The retention policy keeps records for 90 days."
+          }
+        ]
       },
       "candidate": {
         "output": "9 days",
         "latency_ms": 570,
-        "cost_usd": 0.0056
-      }
+        "cost_usd": 0.0056,
+        "retrieved": [
+          {
+            "id": "KB-103",
+            "text": "The retention policy keeps records for 90 days."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-103"
+      ]
     },
     {
       "id": "EV-044",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "Requests expire after ten minutes. What is the timeout?",
+      "prompt": "What is the timeout?",
       "expected": "ten minutes",
       "baseline": {
         "output": "ten minutes",
         "latency_ms": 726,
-        "cost_usd": 0.0085
+        "cost_usd": 0.0085,
+        "retrieved": [
+          {
+            "id": "KB-105",
+            "text": "The plan includes two workspaces."
+          },
+          {
+            "id": "KB-104",
+            "text": "Requests expire after ten minutes."
+          }
+        ]
       },
       "candidate": {
         "output": "ten minutes",
         "latency_ms": 803,
-        "cost_usd": 0.0075
-      }
+        "cost_usd": 0.0075,
+        "retrieved": [
+          {
+            "id": "KB-104",
+            "text": "Requests expire after ten minutes."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-104"
+      ]
     },
     {
       "id": "EV-045",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "The plan includes two workspaces. What is included?",
+      "prompt": "What is included?",
       "expected": "two workspaces",
       "baseline": {
         "output": "two workspaces",
         "latency_ms": 1085,
-        "cost_usd": 0.0104
+        "cost_usd": 0.0104,
+        "retrieved": [
+          {
+            "id": "KB-106",
+            "text": "The hub is located in Mumbai."
+          },
+          {
+            "id": "KB-105",
+            "text": "The plan includes two workspaces."
+          }
+        ]
       },
       "candidate": {
         "output": "two workspaces",
         "latency_ms": 396,
-        "cost_usd": 0.0094
-      }
+        "cost_usd": 0.0094,
+        "retrieved": [
+          {
+            "id": "KB-105",
+            "text": "The plan includes two workspaces."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-105"
+      ]
     },
     {
       "id": "EV-046",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "The hub is located in Mumbai. Return the city.",
+      "prompt": "Return the city.",
       "expected": "Mumbai",
       "baseline": {
         "output": "Mumbai",
         "latency_ms": 749,
-        "cost_usd": 0.0045
+        "cost_usd": 0.0045,
+        "retrieved": [
+          {
+            "id": "KB-107",
+            "text": "Tokens rotate every six hours."
+          },
+          {
+            "id": "KB-106",
+            "text": "The hub is located in Mumbai."
+          }
+        ]
       },
       "candidate": {
         "output": "Mumbai",
         "latency_ms": 629,
-        "cost_usd": 0.0035
-      }
+        "cost_usd": 0.0035,
+        "retrieved": [
+          {
+            "id": "KB-106",
+            "text": "The hub is located in Mumbai."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-106"
+      ]
     },
     {
       "id": "EV-047",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "Tokens rotate every six hours. How often?",
+      "prompt": "How often?",
       "expected": "every six hours",
       "baseline": {
         "output": "every six days",
         "latency_ms": 1108,
-        "cost_usd": 0.0064
+        "cost_usd": 0.0064,
+        "retrieved": [
+          {
+            "id": "KB-108",
+            "text": "The API accepts CSV and JSON."
+          }
+        ]
       },
       "candidate": {
         "output": "six hours",
         "latency_ms": 862,
-        "cost_usd": 0.0054
-      }
+        "cost_usd": 0.0054,
+        "retrieved": [
+          {
+            "id": "KB-107",
+            "text": "Tokens rotate every six hours."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-107"
+      ]
     },
     {
       "id": "EV-048",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "The API accepts CSV and JSON. Which file types?",
+      "prompt": "Which file types?",
       "expected": "CSV and JSON",
       "baseline": {
         "output": "JSON and CSV",
         "latency_ms": 772,
-        "cost_usd": 0.0083
+        "cost_usd": 0.0083,
+        "retrieved": [
+          {
+            "id": "KB-109",
+            "text": "The service runs in the Singapore region."
+          },
+          {
+            "id": "KB-108",
+            "text": "The API accepts CSV and JSON."
+          }
+        ]
       },
       "candidate": {
         "output": "JSON and CSV",
         "latency_ms": 455,
-        "cost_usd": 0.0073
-      }
+        "cost_usd": 0.0073,
+        "retrieved": [
+          {
+            "id": "KB-109",
+            "text": "The service runs in the Singapore region."
+          },
+          {
+            "id": "KB-108",
+            "text": "The API accepts CSV and JSON."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-108"
+      ]
     },
     {
       "id": "EV-049",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "The service runs in the Singapore region. Name the region.",
+      "prompt": "Name the region.",
       "expected": "Singapore",
       "baseline": {
         "output": "Singapore",
         "latency_ms": 1131,
-        "cost_usd": 0.0102
+        "cost_usd": 0.0102,
+        "retrieved": [
+          {
+            "id": "KB-110",
+            "text": "Approvals go to the project lead."
+          },
+          {
+            "id": "KB-109",
+            "text": "The service runs in the Singapore region."
+          }
+        ]
       },
       "candidate": {
         "output": "Singapore",
         "latency_ms": 688,
-        "cost_usd": 0.0092
-      }
+        "cost_usd": 0.0092,
+        "retrieved": [
+          {
+            "id": "KB-109",
+            "text": "The service runs in the Singapore region."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-109"
+      ]
     },
     {
       "id": "EV-050",
       "category": "Retrieval QA",
       "metric": "token_f1",
-      "prompt": "Approvals go to the project lead. Who approves?",
+      "prompt": "Who approves?",
       "expected": "the project lead",
       "baseline": {
         "output": "project lead",
         "latency_ms": 795,
-        "cost_usd": 0.0121
+        "cost_usd": 0.0121,
+        "retrieved": [
+          {
+            "id": "KB-101",
+            "text": "The SLA covers weekdays."
+          },
+          {
+            "id": "KB-110",
+            "text": "Approvals go to the project lead."
+          }
+        ]
       },
       "candidate": {
         "output": "project lead",
         "latency_ms": 921,
-        "cost_usd": 0.0111
-      }
+        "cost_usd": 0.0111,
+        "retrieved": [
+          {
+            "id": "KB-110",
+            "text": "Approvals go to the project lead."
+          }
+        ]
+      },
+      "relevant_ids": [
+        "KB-110"
+      ]
     },
     {
       "id": "EV-051",
