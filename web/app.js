@@ -1,7 +1,8 @@
 import { evaluator } from './engine.mjs';
 
 import { runner } from './runner.mjs';
-let ragSample, replaySample;
+import {weightsEditor, inspector, tracking} from './tools.mjs';
+let ragSample, replaySample, recordedModels=[];
 const $ = id => document.getElementById(id);
 const make = (type, text, cls) => {
   const node = document.createElement(type);
@@ -11,6 +12,7 @@ const make = (type, text, cls) => {
 };
 const icons = {
   play: 'M6 4l13 8-13 8Z',
+  layers: 'M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5',
   upload: 'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
   download: 'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',
   swap: 'M4 8h16l-4-4M20 16H4l4 4',
@@ -85,6 +87,13 @@ function metric(label,glyph,value,unit,delta,good,context,values,title) {
 function renderSummary(){
   const {baseline:a,candidate:b,regressions,gains,total,blockers,critical_failures}=report;
   renderEvidence();
+  const w=report.weighted;
+  const display=n=>n===null?'—':n.toFixed(1);
+  $('weighted').textContent=display(w.baseline.score)+' → '+display(w.candidate.score)+' / 100';
+  $('weightNote').textContent=w.active_weight===0?'Grounding unavailable · no score':
+    w.active_weight<100?'Grounding unavailable · weights rescaled':
+      w.eligible+' of '+total+' pairs checked for grounding';
+  $('weighted').title='Baseline → Candidate';
   $('suite').textContent=suite.name;
   $('demo-tag').hidden=!isDemo;
   $('baseline').textContent=suite.baseline;
@@ -280,7 +289,7 @@ function exportReport(){
   const result=make('button','Download evaluation report','primary');
   result.onclick=()=>save({name:suite.name,baseline_name:suite.baseline,candidate_name:suite.candidate,synthetic:isDemo,...report},'trialframe-report.json');
   const full=make('button','Download suite with gates','wide');
-  full.onclick=()=>save({...suite,gates:report.gates},'trialframe-suite.json');
+  full.onclick=()=>save({...suite,gates:report.gates,weights:report.weights},'trialframe-suite.json');
   body.append(result,make('p','Metrics, scores, case identifiers and gate decisions. Prompts and outputs are omitted.'),
     full,make('p','Includes prompts, outputs, passages, judge reviews and current thresholds. Reopen this file in Trialframe or use it in CI.'));
 }
@@ -292,6 +301,16 @@ function methodology(){
     make('h3','Exact McNemar test'),make('p','The two-sided test uses only discordant pairs and assumes independent cases. It tests whether gains and losses are equally likely. The p-value is descriptive and never determines the release decision.'),
     make('p',isDemo?'This example uses fictional runs and synthetic outcomes. It does not measure commercial models.':'Evaluate whether your cases are representative before drawing conclusions.'));
 }
+$('weightsBtn').onclick=()=>{
+  const packed=weights=>JSON.stringify({...suite,weights});
+  weightsEditor(modal('Evaluation weights'),report,weights=>score(packed(weights)).weighted,weights=>{
+    activate(packed(weights),isDemo,false);
+    $('modal').close();
+    message('Weights updated · Release rules unchanged');
+  });
+};
+$('trackBtn').onclick=()=>tracking(modal('Track runs'),report,suite,isDemo,save);
+$('modelBtn').onclick=()=>inspector(modal('Model weights'),$('modal'),suite,recordedModels);
 $('status').onclick=$('gatesBtn').onclick=gates;
 $('close').onclick=()=>$('modal').close();
 $('importBtn').onclick=importSuite;
@@ -314,6 +333,7 @@ async function bootstrap(){
   const [wasm,sample,rag,replay]=await Promise.all([fetch('./trialframe.wasm'),fetch('./demo.json'),fetch('./rag.json'),fetch('./replay.json')]);
   replaySample=await replay.json();
   ragSample=await rag.json();
+  recordedModels=await fetch('./models.json').then(r=>r.json()).catch(()=>[]);
   if(!wasm.ok||!sample.ok) throw Error('Unable to load the application assets.');
   score=await evaluator(await wasm.arrayBuffer());
   demoText=await sample.text();
@@ -397,6 +417,8 @@ function evidenceHelp(){
 function openRunner(judgeOnly){
   const body=modal(judgeOnly?'LLM-as-a-judge':'Run models');
   runner({body,dialog:$('modal'),suite,sample:ragSample,judgeOnly,apply:(data,only,sample)=>{
+    data.weights=report.weights;
+    data.gates=report.gates;
     const synthetic=only && (isDemo || sample);
     activate(JSON.stringify(data),synthetic);
     message(only?'Judge reviews loaded':'Live comparison complete');

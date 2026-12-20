@@ -182,3 +182,45 @@ dialog .actions{justify-content:end;margin-top:12px}
   .audit .actions { gap: 5px }
   .audit .actions button { padding: 8px 4px; font-size: 11px }
 }
+
+/* Keep advisory utility alongside the independent release decision. */
+.compare { border-bottom-left-radius: 0; border-bottom-right-radius: 0 }
+.scoreStrip, .scoreReadout, .scoreTools, .scoreReadout > div, .presets {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap
+}
+.scoreStrip {
+  justify-content: space-between; padding: 11px 19px; background: #f2f2fe;
+  border: 1px solid #dedef7; border-top: none; border-radius: 0 0 15px 15px
+}
+.scoreReadout { gap: 14px; font-size: 12px; color: var(--sub) }
+.scoreReadout > div { font-weight: 600; color: var(--ink) }
+.scoreReadout strong { color: #4b40c4; font-size: 15px }
+.scoreTools button, .presets button { padding: 7px 10px; font-size: 12px; gap: 6px }
+.scoreTools svg { width: 15px; height: 15px; color: var(--purple) }
+#body > .presets, #weightForm, .recordedModels { margin-top: 16px }
+.weightRows label { display: grid; align-items: center; gap: 10px; padding: 9px 0;
+  border-bottom: 1px solid var(--line); grid-template-columns: 1fr auto 76px auto }
+.weightRows label small { color: var(--sub) }
+.weightStatus { font-weight: 600; color: var(--purple) }
+.weightStatus.bad { color: var(--red) }
+.historyList { max-height: 240px; overflow: auto }
+.historyItem { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 12px 0;
+  border-bottom: 1px solid var(--line); overflow-wrap: anywhere; font-size: 13px }
+.historyItem small, .historyItem span { grid-column: 1; color: var(--sub) }
+.historyItem button { grid-column: 2; grid-row: 1/4; align-self: center }
+.toolGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 }
+.toolGrid div { display: grid; gap: 5px; padding: 11px; background: #f4f5fa;
+  border-radius: 8px; overflow-wrap: anywhere; min-width: 0 }
+.toolGrid small { color: var(--sub) }
+.recordedModels summary { cursor: pointer; color: var(--purple); font-weight: 550 }
+#body > :is(select,input), #body input[type=search], #body select[aria-label] {
+  display: block; width: 100%; margin-top: 10px
+}
+@media(max-width:600px){
+  .scoreStrip { padding: 12px }
+  .scoreReadout { gap: 4px }
+  .scoreTools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100% }
+  #trackBtn { grid-column: 1/-1 }
+  .scoreTools button { padding: 8px 3px }
+  .weightRows label { font-size: 12px; grid-template-columns: 1fr auto 58px auto; gap: 4px }
+}

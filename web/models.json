@@ -1,0 +1,16 @@
+[
+  {
+    "model": "smollm2:135m",
+    "family": "llama",
+    "format": "gguf",
+    "quantization": "F16",
+    "parameters": 134515008
+  },
+  {
+    "model": "qwen2.5:1.5b",
+    "family": "qwen2",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "parameters": 1543714304
+  }
+]

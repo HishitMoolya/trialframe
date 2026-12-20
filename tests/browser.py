@@ -5,6 +5,7 @@ import json
 import pathlib
 import shutil
 import threading
+import struct
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -24,6 +25,32 @@ with sync_playwright() as p:
     expect(page.locator("#status")).to_have_text("Release blocked")
     expect(page.locator("#total")).to_have_text("60")
     page.screenshot(path=screens/"dashboard.png")
+    page.locator("#weightsBtn").click()
+    page.locator("input[name=quality]").fill("80")
+    expect(page.locator("#weightForm .primary")).to_be_disabled()
+    page.get_by_text("Quality first", exact=True).click()
+    page.locator("#weightForm .primary").click()
+    expect(page.locator("#status")).to_have_text("Release blocked")
+    page.locator("#trackBtn").click()
+    page.get_by_text("Save snapshot", exact=True).click()
+    expect(page.locator(".historyItem")).to_have_count(1)
+    with page.expect_download() as metrics:
+        page.locator("#wandbDownload").click()
+    tracked = json.loads(metrics.value.path().read_bytes())
+    assert tracked["weights"]["quality"] == 85
+    assert not ({"rows","categories","name","cases"} & set(tracked))
+    page.locator("#close").click()
+    page.locator("#reset").click()
+    page.locator("#modelBtn").click()
+    requests.clear()
+    header = b'{"weight":{"dtype":"F32","shape":[2],"data_offsets":[0,8]}}'
+    header += b" " * (-len(header) % 8)
+    weights = struct.pack("<Q",len(header)) + header + struct.pack("<ff",1.5,-3)
+    page.locator("input[type=file]").set_input_files({"name":"tiny.safetensors",
+        "mimeType":"application/octet-stream","buffer":weights})
+    expect(page.locator("#body pre")).to_contain_text("Mean -0.75")
+    assert not requests
+    page.locator("#close").click()
     page.locator("#rows button").first.click()
     expect(page.locator("#body")).to_contain_text("verify identity")
     page.locator("#close").click()
