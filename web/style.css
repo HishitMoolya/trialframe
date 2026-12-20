@@ -135,3 +135,50 @@ dialog .actions{justify-content:end;margin-top:12px}
   .cases :is(th, td):nth-child(5) { display: none }
   .release, .runs { flex-wrap: wrap }
 }
+
+.audit { padding: 16px 22px; margin-bottom: 17px }
+.audit .section-head { flex-wrap: wrap; gap: 8px }
+.audit .actions { gap: 16px }
+.audit .actions button { font-size: 12px }
+#audit { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; margin-top: 13px }
+#audit button { border-radius: 8px; background: #f7f8fc; padding: 12px; text-align: left; align-items: flex-start; flex-direction: column; gap: 3px }
+#audit button:hover { background: #efedff }
+#audit strong { font-size: 20px; letter-spacing: -.5px }
+#audit span, #audit small { color: var(--sub); font-size: 12px; font-weight: 500 }
+#audit .flag { background: #fff4e7; color: #a4540d }
+#audit .flag span, #audit .flag small { color: inherit }
+#body .risk { color: #964900; background: #fff4e7; padding: 10px; border-radius: 8px }
+#body .bad { color: var(--red) }
+#body h3, #modalTitle { overflow-wrap: anywhere }
+#liveForm { gap: 12px }
+#liveForm fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px }
+#liveForm select, #liveForm input:not([type=checkbox]), #liveForm textarea { width: 100%; margin-top: 4px }
+#liveForm textarea { resize: vertical; font: inherit; padding: 9px; border: 1px solid var(--line); border-radius: 8px }
+#liveForm label { font-size: 13px; font-weight: 550; min-width: 0 }
+#liveForm .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+#liveForm [hidden] { display: none }
+#liveForm summary { cursor: pointer; font-size: 13px; color: var(--purple) }
+#liveForm pre { margin: 6px 0; font-size: 12px }
+#liveForm p { margin: 0; font-size: 13px }
+#liveForm a { margin: 0; color: var(--purple) }
+#liveForm .consent { font-weight: 450; color: var(--sub); display: flex; gap: 8px; align-items: flex-start }
+#liveForm .consent input { flex-shrink: 0 }
+#liveForm progress { width: 100%; accent-color: var(--purple) }
+@media(max-width:800px) {
+  #audit { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+  #audit button:last-child { grid-column: 1/-1 }
+  .audit { padding: 14px }
+  .heading { flex-wrap: wrap; gap: 12px }
+}
+@media(max-width:600px) {
+  .heading .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+  #liveBtn { grid-column: 1/-1 }
+  .audit .actions { gap: 8px }
+  #liveForm .pair { grid-template-columns: 1fr }
+  dialog { padding: 17px }
+}
+.audit .actions { flex-wrap: wrap; gap: 10px }
+@media(max-width:600px) {
+  .audit .actions { gap: 5px }
+  .audit .actions button { padding: 8px 4px; font-size: 11px }
+}

@@ -63,7 +63,9 @@ pub fn inspect(case: &Case, obs: &Observation) -> Result<Evidence, String> {
                 .iter()
                 .any(|s| s.trim().is_empty() || s.len() > 4000)
         {
-            return Err("Invalid judge review. Expected a model, score 0–4, reason and claims.".into());
+            return Err(
+                "Invalid judge review. Expected a model, score 0–4, reason and claims.".into(),
+            );
         }
         result.judge_score = Some(j.score);
         result.unsupported_claims = j.unsupported_claims.len();

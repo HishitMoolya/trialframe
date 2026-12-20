@@ -28,7 +28,7 @@ with sync_playwright() as p:
     expect(page.locator("#body")).to_contain_text("verify identity")
     page.locator("#close").click()
     page.locator("#status").click()
-    page.locator("form input[type=checkbox]").uncheck()
+    page.locator("form input[type=checkbox]").first.uncheck()
     page.locator("form button").click()
     expect(page.locator("#status")).to_have_text("Gates passed")
     page.locator("#filter").select_option("regression")
@@ -68,6 +68,52 @@ with sync_playwright() as p:
     expect(page.locator("#total")).to_have_text("1")
     expect(page.locator("#suite")).to_have_text(data["name"])
     assert not requests, requests
+    page.set_viewport_size({"width": 1440, "height": 1050})
+    page.locator("#replay").click()
+    expect(page.locator("#total")).to_have_text("2")
+    page.get_by_text("Where is the support desk located?").click()
+    expect(page.locator("#body")).to_contain_text("absent from the sources: 123")
+    expect(page.locator("#body")).to_contain_text("4 / 4")
+    page.locator("#close").click()
+    sent = []
+
+    def respond(route):
+        headers = {"Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"content-type"}
+        if route.request.method == "OPTIONS":
+            route.fulfill(status=200, headers=headers)
+            return
+        payload = route.request.post_data_json
+        sent.append(payload)
+        review = {"score":3,"reason":"Reviewed","unsupported_claims":[]}
+        answer = json.dumps(review) if "format" in payload else "90"
+        route.fulfill(json={"message":{"content":answer}}, headers=headers)
+
+    page.route("http://127.0.0.1:11434/api/chat", respond)
+    page.locator("#liveBtn").click()
+    page.locator("#grade").check()
+    expect(page.locator("#previewTitle")).to_contain_text("8 requests")
+    page.locator("#run").click()
+    assert not sent
+    page.locator("#consent").check()
+    page.locator("#run").click()
+    expect(page.locator("#modal")).not_to_be_visible()
+    expect(page.locator("#audit")).to_contain_text("3 / 4")
+    assert len(sent) == 8
+    page.locator("#reviewBtn").click()
+    page.locator("#count").fill("1")
+    page.locator("#consent").check()
+    page.locator("#run").click()
+    expect(page.locator("#total")).to_have_text("1")
+    assert len(sent) == 10
+    page.locator("#liveBtn").click()
+    page.locator("#source").select_option("custom")
+    page.locator("#question").fill("How long?")
+    page.locator("#expected").fill("90")
+    page.locator("#passage").fill("90 days")
+    page.locator("#consent").check()
+    page.locator("#run").click()
+    expect(page.locator("#suite")).to_have_text("Custom question")
+    assert len(sent) == 12
     assert not errors, errors
     browser.close()
 server.shutdown()

@@ -1,5 +1,7 @@
 import { evaluator } from './engine.mjs';
 
+import { runner } from './runner.mjs';
+let ragSample;
 const $ = id => document.getElementById(id);
 const make = (type, text, cls) => {
   const node = document.createElement(type);
@@ -8,6 +10,7 @@ const make = (type, text, cls) => {
   return node;
 };
 const icons = {
+  play: 'M6 4l13 8-13 8Z',
   upload: 'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
   download: 'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',
   swap: 'M4 8h16l-4-4M20 16H4l4 4',
@@ -81,6 +84,7 @@ function metric(label,glyph,value,unit,delta,good,context,values,title) {
 }
 function renderSummary(){
   const {baseline:a,candidate:b,regressions,gains,total,blockers,critical_failures}=report;
+  renderEvidence();
   $('suite').textContent=suite.name;
   $('demo-tag').hidden=!isDemo;
   $('baseline').textContent=suite.baseline;
@@ -143,7 +147,7 @@ function drawRows(){
   const needle=$('search').value.toLowerCase().trim(), category=$('cat').value, filter=$('filter').value;
   const items=suite.cases.map((c,i)=>({c,r:report.rows[i]})).filter(({c,r})=>
     (!category||c.category===category) &&
-    (!filter||(filter==='critical'?c.critical&&!r.candidate.passed:r.change===filter)) &&
+    matches(filter,c,r) &&
     (!needle||[c.prompt,c.expected,c.id,c.baseline.output,c.candidate.output].some(x=>x.toLowerCase().includes(needle))));
   const rank=({c,r})=>c.critical&&!r.candidate.passed?-1:Object.keys(outcomes).indexOf(r.change);
   items.sort((a,b)=>sort?sort*(a.c.candidate.latency_ms-b.c.candidate.latency_ms):rank(a)-rank(b));
@@ -155,7 +159,9 @@ function drawRows(){
     const row=make('tr');
     const cell=make('td'), title=make('button',c.prompt,'bare');
     title.title=c.prompt;
-    cell.append(title,make('small',c.id+(c.critical?' · Critical':'')));
+    const note=make('small',c.id+(c.critical?' · Critical':'')+(flagged(r)?' · Review':''));
+    if(flagged(r)) note.style.color='#a4540d';
+    cell.append(title,note);
     row.append(cell,make('td',c.category));
     for(const run of [r.baseline,r.candidate]){
       row.append(make('td',run.passed?'✓ Pass':'✕ Fail',run.passed?'ok':'bad'));
@@ -198,6 +204,7 @@ function details(c,r){
     const run=r[key],obs=c[key];
     body.append(make('h3',label+' · '+suite[key]),make('pre',obs.output||'(empty output)'),
       make('div',(run.passed?'Pass':'Fail')+' · Score '+fmt(run.score,4)+' · '+obs.latency_ms+' ms · '+money(obs.cost_usd),run.passed?'ok':'bad'));
+    showEvidence(body,obs,run.evidence,c,run.passed);
   }
 }
 function gates(){
@@ -221,11 +228,19 @@ function gates(){
   const critical=make('input'), label=make('label');
   critical.type='checkbox';critical.checked=report.gates.block_critical;
   label.append(critical,' Block any critical failure');
+  const flags=make('input'), flagLabel=make('label');
+  flags.type='checkbox';flags.checked=report.gates.block_flags;
+  flagLabel.append(flags,' Block flagged answers');
+  const floor=make('select'), minLabel=make('label','Minimum judge score per candidate answer ');
+  floor.add(new Option('Off',''));
+  for(let k=0;k<=4;k++) floor.add(new Option(k+' / 4',String(k)));
+  floor.value=report.gates.min_judge_score??'';
+  minLabel.append(floor);
   const error=make('div','','bad');
-  form.append(label,error,make('button','Apply gates','primary'));
+  form.append(label,flagLabel,minLabel,make('p','A judge threshold requires a score for every candidate answer. Flags include unmatched numbers and judge-reported claims.'),error,make('button','Apply gates','primary'));
   form.onsubmit=e=>{
     e.preventDefault();
-    const settings={block_critical:critical.checked};
+    const settings={block_critical:critical.checked,block_flags:flags.checked,min_judge_score:floor.value===''?null:Number(floor.value)};
     for (const [key,val] of new FormData(form)) settings[key]=Number(val);
     try {
       activate(JSON.stringify({...suite,gates:settings}),isDemo,false);
@@ -246,7 +261,7 @@ function importSuite(){
   download.onclick=()=>save(JSON.parse(demoText),'trialframe-example.json');
   const docs=make('a','View the file format ↗');
   docs.href='https://github.com/HishitMoolya/trialframe#input-format';docs.target='_blank';docs.rel='noopener';
-  body.append(make('p','Choose one JSON file with matched baseline and candidate outputs. Your data stays in memory on this device. Reloading clears it.'),
+  body.append(make('p','Choose one JSON file with matched baseline and candidate outputs. Imports are scored on this device. Model runs send selected data only after confirmation. Reloading clears the comparison.'),
     download,docs,make('h3','Local file · Up to 5 MiB and 5,000 cases'),input,error);
   input.onchange=async()=>{
     const file=input.files[0];if(!file) return;
@@ -267,7 +282,7 @@ function exportReport(){
   const full=make('button','Download suite with gates','wide');
   full.onclick=()=>save({...suite,gates:report.gates},'trialframe-suite.json');
   body.append(result,make('p','Metrics, scores, case identifiers and gate decisions. Prompts and outputs are omitted.'),
-    full,make('p','Includes the original prompts, outputs and current thresholds. Reopen this file in Trialframe or use it in CI.'));
+    full,make('p','Includes prompts, outputs, passages, judge reviews and current thresholds. Reopen this file in Trialframe or use it in CI.'));
 }
 function methodology(){
   const body=modal('Reading this comparison');
@@ -296,10 +311,105 @@ document.querySelectorAll('nav a').forEach(el=>el.onclick=()=>{
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a===el));
 });
 async function bootstrap(){
-  const [wasm,sample]=await Promise.all([fetch('./trialframe.wasm'),fetch('./demo.json')]);
+  const [wasm,sample,rag]=await Promise.all([fetch('./trialframe.wasm'),fetch('./demo.json'),fetch('./rag.json')]);
+  ragSample=await rag.json();
   if(!wasm.ok||!sample.ok) throw Error('Unable to load the application assets.');
   score=await evaluator(await wasm.arrayBuffer());
   demoText=await sample.text();
   activate(demoText,true);
 }
 bootstrap().catch(e=>{$('loading').textContent='Unable to start Trialframe. '+e.message;});
+
+function flagged(row) {
+  const e=row.candidate.evidence;
+  return e.unmatched_numbers>0 || e.unsupported_claims>0;
+}
+function matches(filter,c,row) {
+  if (!filter) return true;
+  if (filter==='critical') return c.critical && !row.candidate.passed;
+  if (filter==='flagged') return flagged(row);
+  if (filter==='rag') return !!row.candidate.evidence.retrieval;
+  if (filter==='judged') return row.candidate.evidence.judge_score!==null;
+  return row.change===filter;
+}
+function renderEvidence(){
+  const a=report.baseline.audit,b=report.candidate.audit;
+  const grid=$('audit');
+  grid.replaceChildren();
+  const percentage=n=>fmt(n*100)+'%';
+  const number=n=>fmt(n,2);
+  const review=n=>fmt(n,2)+' / 4';
+  for(const [title,key,format,filter] of [
+    ['Retrieval precision','mean_precision',percentage,'rag'],
+    ['Retrieval recall','mean_recall',percentage,'rag'],
+    ['Mean reciprocal rank','mrr',number,'rag'],
+    ['Judge score','mean_score',review,'judged'],
+    ['Flagged answers','flagged',String,'flagged']
+  ]){
+    const btn=make('button',null,'bare');
+    const missing=b[key]===null || (key==='flagged' && !b.rag_cases && !b.judged);
+    const noBase=a[key]===null || (key==='flagged' && !a.rag_cases && !a.judged);
+    const suffix=filter==='rag'?' · '+b.rag_cases+' cases':filter==='judged'?' · '+b.judged+' judged':'';
+    btn.append(make('span',title),make('strong',missing?'—':format(b[key])),
+      make('small',missing?(filter==='judged'?'Set up judge →':'View requirements →'):
+        (noBase?'No baseline':'vs '+format(a[key]))+suffix));
+    if(key==='flagged' && b.flagged) btn.classList.add('flag');
+    btn.onclick=()=>missing?(filter==='judged'?openRunner(true):evidenceHelp()):focusCases('',filter);
+    grid.append(btn);
+  }
+}
+function showEvidence(body,obs,e,c,passed){
+  if(e.retrieval){
+    const r=e.retrieval;
+    body.append(make('h3','Retrieved passages · '+fmt(100*r.recall)+'% recall'),
+      make('p','Relevant IDs: '+c.relevant_ids.join(', ')+' · Precision '+fmt(100*r.precision)+'% · Reciprocal rank '+fmt(r.reciprocal_rank,3)));
+    for(const p of obs.retrieved) body.append(make('pre',p.id+(c.relevant_ids.includes(p.id)?' · Relevant':' · Other')+'\n'+p.text));
+    if(!obs.retrieved.length) body.append(make('p','No passages returned.'));
+    if(e.unmatched_numbers){
+      const known=new Set(obs.retrieved.flatMap(p=>p.text.match(/[0-9]+/g)||[]));
+      const missing=[...new Set(obs.output.match(/[0-9]+/g)||[])].filter(s=>!known.has(s));
+      body.append(make('p','Possible hallucination · Numbers absent from the sources: '+missing.slice(0,10).join(', ')+(missing.length>10?' …':''),'risk'));
+    }
+  }
+  if(obs.judge){
+    const j=obs.judge;
+    body.append(make('h3','Judge · '+j.model+' · '+j.score+' / 4'),make('p',j.reason));
+    for(const claim of j.unsupported_claims) body.append(make('p','Unsupported claim · '+claim,'risk'));
+    if(j.score>=3 && (e.unmatched_numbers || !passed)) {
+      body.append(make('p','Check the evidence manually. A high judge score can miss unsupported details.'));
+    }
+  }
+}
+function evidenceHelp(){
+  const body=modal('RAG and grounding checks');
+  body.append(make('p','The large values describe the candidate. Select a metric to filter the case table.'),
+    make('h3','Retrieval quality'),
+    make('p','Precision is the fraction of retrieved IDs marked relevant. Recall is the fraction of relevant IDs found. Reciprocal rank is 1 divided by the position of the first relevant result. Empty lists score zero. Averages cover only cases with retrieval labels.'),
+    make('h3','Hallucination review'),
+    make('p','A candidate answer is flagged when a sequence of digits is missing from all retrieved passages or a judge lists an unsupported claim. This can miss contradictions and flag valid calculations. Inspect both answers before deciding.'),
+    make('h3','Judge score'),
+    make('p','The mean covers reviewed answers only. Scores range from 0 (wrong) to 4 (correct and complete). Imported reviews are unverified. Strong scores can coexist with incorrect answers. Optional release gates can require complete reviews or block flags.'),
+    make('h3','Try Replay real run'),
+    make('p','Two small Ollama models answered two synthetic questions with different source lists. Open RAG-02 to see a fabricated street address that the judge missed. This is a recorded integration test, not a model ranking.'));
+}
+function openRunner(judgeOnly){
+  const body=modal(judgeOnly?'LLM-as-a-judge':'Run models');
+  runner({body,dialog:$('modal'),suite,sample:ragSample,judgeOnly,apply:(data,only)=>{
+    const synthetic=only && (isDemo || data.name===ragSample.name);
+    activate(JSON.stringify(data),synthetic);
+    message(only?'Judge reviews loaded':'Live comparison complete');
+  }});
+}
+$('liveBtn').onclick=()=>openRunner(false);
+$('reviewBtn').onclick=()=>openRunner(true);
+$('auditHelp').onclick=evidenceHelp;
+$('replay').onclick=async()=>{
+  try {
+    const response=await fetch('./replay.json');
+    if(!response.ok) throw Error();
+    const data=await response.json();
+    data.name='Policy QA · Recorded Ollama run';
+    activate(JSON.stringify(data));
+    message('Recorded on CPU · Inspect RAG-02');
+  } catch {message('Unable to load the recorded run.');}
+};

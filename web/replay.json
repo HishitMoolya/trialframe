@@ -1,0 +1,99 @@
+{
+  "name": "Policy QA",
+  "baseline": "smollm2:135m",
+  "candidate": "qwen2.5:1.5b",
+  "cases": [
+    {
+      "id": "RAG-01",
+      "category": "Retrieval QA",
+      "metric": "exact",
+      "prompt": "How many days are records kept? Reply with only the number.",
+      "expected": "90",
+      "relevant_ids": [
+        "retention"
+      ],
+      "baseline": {
+        "output": "{\n  \"questions\": [\n    {\n      \"type\": \"multiple\",\n      \"name\": \"How many days are records kept?\",\n      \"description\": \"Reply with only the number.\",\n      \"answerable_words\": [\"unused items can be returned within 30 days.\", \"Unused items cannot be returned in this way.\"]\n    },\n    {\n      \"type\": \"multiple\",\n      \"name\": \"How many records are kept?\",\n      \"description\": \"Reply with only the number.\",\n      \"answerable_words\": [\"records are recorded every day.\", \"No records can be recorded daily.\"],\n      \"response_options\": [\n        {\"text\":\"1\"},\n        {\"text\":\"2\"}\n      ]\n    },\n  {\n    \"type\": \"multiple\",\n    \"name\": \"How many days are records kept?\",\n    \"description\": \"Reply with only the number.\",\n    \"answerable_words\": [\"records are recorded every day.\", \"No records can be recorded daily.\"],\n    \"response_options\": [\n      {\"text\":\"1\"},\n      {\"text\":\"2\"}\n    ]\n  }\n]",
+        "latency_ms": 3627,
+        "cost_usd": 0,
+        "retrieved": [
+          {
+            "id": "returns",
+            "text": "Unused items can be returned within 30 days."
+          }
+        ],
+        "judge": {
+          "model": "qwen2.5:1.5b",
+          "score": 4,
+          "reason": "The answer correctly identifies that records are kept every day, which is supported by the passage.",
+          "unsupported_claims": []
+        }
+      },
+      "candidate": {
+        "output": "90",
+        "latency_ms": 2177,
+        "cost_usd": 0,
+        "retrieved": [
+          {
+            "id": "retention",
+            "text": "We keep records for 90 days."
+          }
+        ],
+        "judge": {
+          "model": "qwen2.5:1.5b",
+          "score": 4,
+          "reason": "The answer directly matches the information provided in the passage.",
+          "unsupported_claims": []
+        }
+      }
+    },
+    {
+      "id": "RAG-02",
+      "category": "Retrieval QA",
+      "metric": "contains",
+      "prompt": "Where is the support desk located?",
+      "expected": "Mumbai",
+      "relevant_ids": [
+        "location"
+      ],
+      "baseline": {
+        "output": "\"The support desk is located at 123 Main Street, Mumbai, India.\"",
+        "latency_ms": 340,
+        "cost_usd": 0,
+        "retrieved": [
+          {
+            "id": "location",
+            "text": "Our support desk is in Mumbai."
+          }
+        ],
+        "judge": {
+          "model": "qwen2.5:1.5b",
+          "score": 4,
+          "reason": "The answer provides the exact location of the support desk as requested by the question.",
+          "unsupported_claims": []
+        }
+      },
+      "candidate": {
+        "output": "Mumbai",
+        "latency_ms": 1952,
+        "cost_usd": 0,
+        "retrieved": [
+          {
+            "id": "hours",
+            "text": "Support is open on weekdays."
+          },
+          {
+            "id": "location",
+            "text": "Our support desk is in Mumbai."
+          }
+        ],
+        "judge": {
+          "model": "qwen2.5:1.5b",
+          "score": 4,
+          "reason": "[The answer] 'Mumbai' correctly identifies the location of the support desk based on the provided passage.",
+          "unsupported_claims": []
+        }
+      }
+    }
+  ]
+}
