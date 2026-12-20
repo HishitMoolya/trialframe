@@ -20,6 +20,7 @@ jobs:
           code=0
           target/debug/trialframe web/demo.json --check > /dev/null || code=$?
           test "$code" -eq 2
+          target/debug/trialframe - --check < examples/passing.json > /dev/null
           node tests/wasm.mjs /tmp/report.json
       - name: Verify the dashboard in Chrome
         run: |

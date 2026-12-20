@@ -1,0 +1,17 @@
+{
+  "name": "Order support",
+  "baseline": "router-v1",
+  "candidate": "router-v2",
+  "cases": [
+    {
+      "id": "billing-01",
+      "category": "Intent routing",
+      "prompt": "I was charged twice for the same order.",
+      "metric": "exact",
+      "expected": "duplicate_charge",
+      "critical": true,
+      "baseline": { "output": "refund", "latency_ms": 340, "cost_usd": 0.003 },
+      "candidate": { "output": "duplicate_charge", "latency_ms": 290, "cost_usd": 0.002 }
+    }
+  ]
+}

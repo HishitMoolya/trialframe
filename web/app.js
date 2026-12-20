@@ -101,7 +101,7 @@ function renderSummary(){
     'vs '+fmt(a.p95_ms)+' ms',suite.cases.slice(0,50).map(c=>c.candidate.latency_ms),'Candidate latency · first 50 cases in input order');
   metric('Total cost','cost',money(b.total_usd),'', a.total_usd?change(100*cost/a.total_usd)+'%':'Δ '+money(cost),
     cost===0?null:cost<0,'vs '+money(a.total_usd),suite.cases.slice(0,50).map(c=>c.candidate.cost_usd),'Candidate cost · first 50 cases in input order');
-  metric('Regressions','trend',regressions,'',critical_failures+' critical',critical_failures?false:null,
+  metric('Regressions','trend',regressions,'',critical_failures+' critical failure'+(critical_failures===1?'':'s'),critical_failures?false:null,
     '· '+gains+' improved',null);
   $('bars').replaceChildren();
   for (const [name,c] of Object.entries(report.categories)) {
