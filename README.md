@@ -4,7 +4,7 @@
 
 **Compare two AI runs on the same prompts and decide whether to ship a change.** Run models, audit retrieved sources, and compare LLM judgments with deterministic checks in Rust. The browser dashboard runs the engine through WebAssembly, and the command-line tool runs it natively in CI.
 
-[Open the live dashboard](https://trialframe.onrender.com/) · [Real model replay](https://trialframe.onrender.com/#recorded) · [Live setup](#live-evaluations) · [Input format](#input-format) · [Run locally](#run-locally)
+[Open the live dashboard](https://trialframe.onrender.com/) · [Real model replay](https://trialframe.onrender.com/#recorded) · [Live setup](#live-evaluations) · [Scoring](#evaluation-weights) · [Model weights](#model-weights) · [W&B](#weights--biases) · [Input format](#input-format) · [Run locally](#run-locally)
 
 [![Trialframe comparing two versions of a support assistant. The candidate passes 90% of cases but fails a critical check.](docs/dashboard.png)](https://trialframe.onrender.com/)
 
@@ -54,6 +54,66 @@ See [a complete RAG suite](web/rag.json). Set `relevant_ids` on each retrieval c
 [The Rust checks](src/evidence.rs) average retrieval metrics over labeled cases only. Empty retrieval scores zero. Duplicate IDs are rejected. A missing metric is displayed as a dash. Matching a number cannot establish correctness. This heuristic can miss swapped units, negations or false claims without digits. It can flag legitimate calculations and reformatting. Judge reviews can be biased, manipulated or incorrect. Always inspect source passages for high-impact cases.
 
 Each optional `judge` object has a `model`, integer `score` from 0 through 4, a `reason` and an array of strings called `unsupported_claims`. Importing a recorded judgment does not authenticate it. For CI, keep thresholds and grading inputs in a trusted pipeline. Export the suite with gates to rerun the Rust checks without repeating inference.
+
+## Evaluation weights
+
+Select **Edit weights** to see how a change affects both runs before applying it. Try *Low latency* and *Quality first* on the same suite. A high weighted score cannot override a failed release gate. The [Rust implementation](src/weights.rs) is shared by the dashboard and CLI.
+
+A suite can include the following optional top-level field. These are the defaults. The four values must be whole percentages adding up to 100.
+
+```json
+{
+  "weights": { "quality": 60, "latency": 15, "cost": 10, "grounding": 15 }
+}
+```
+
+| Component | Score out of 100 |
+| --- | --- |
+| Quality | Percentage of cases passing their reference grader |
+| Latency | 100 × P95 budget / (P95 budget + observed P95) |
+| Cost | 100 × cost budget / (cost budget + total cost) |
+| Grounding | Percentage of comparable cases with no flagged numbers or judge-reported claims |
+
+Cost and latency earn 50 at budget and 100 at zero usage. A positive measurement against a zero budget scores zero. The weighted score is the sum of each active component score times its weight divided by the sum of active weights.
+
+The grounding denominator includes pairs with retrieval evidence or two judge reviews, excluding pairs where only one side was judged. A small denominator is weak evidence. If no pair qualifies, the remaining weights are rescaled. With only grounding enabled and no evidence, the score is unavailable. Compare runs under the same budgets, cases and review coverage. Use **Export report → Download suite with gates** to preserve the chosen weights and thresholds.
+
+## Model weights
+
+Select **Model weights** to inspect a local [safetensors](https://github.com/huggingface/safetensors) checkpoint or shard. The [reader](web/checkpoint.mjs) validates shapes, offsets and payload size. It lists stored element counts, data types and tensor shapes. Search by tensor name to preview values and compute the finite minimum, mean and maximum for the first 4,096 entries of an F16, BF16, F32 or F64 tensor.
+
+Files stay on the device. The viewer reads a header of up to 16 MiB and a bounded sample of the selected tensor. Stored elements can include buffers or partial shards. A preview cannot establish model quality or identify all non-finite values. This tool inspects existing weights. Training, editing weights and loading arbitrary files for inference are outside its scope.
+
+For an installed Ollama model, enter the model ID and click **Read Ollama metadata**. The browser sends only the ID to the loopback server. The metadata includes family, parameter count, file format and quantization. To try this without a local server, expand **Example model sizes** for [two recorded models](web/models.json) from a [real Ollama run](https://github.com/HishitMoolya/trialframe/actions/runs/50594302721).
+
+## Weights & Biases
+
+**Track runs · W&B** keeps up to 20 snapshots in memory until you reload or clear history. **Download W&B metrics** exports numeric summaries, release decisions, gates and weights for the current comparison. Export a previous snapshot from the same panel.
+
+The optional [Python bridge](integrations/log_wandb.py) logs one paired evaluation as one W&B run. It accepts the tracking export, a full evaluation report or a native CLI report. It allows only selected numeric metrics and configuration fields. It excludes case IDs, labels, prompts, raw answers, passages, judge explanations and checkpoint files.
+
+From the repository root with Python 3.11+ in a virtual environment, place the exported file alongside `Cargo.toml` and run the following commands.
+
+```sh
+python -m pip install -r integrations/requirements.txt
+python integrations/log_wandb.py trialframe-tracking.json --preview
+python integrations/log_wandb.py trialframe-tracking.json --name policy-v2
+```
+
+The preview prints the payload. The next command writes an offline SDK run under `wandb/`. You can also pipe the Rust CLI directly into the bridge.
+
+```sh
+cargo run --locked -- web/replay.json | python integrations/log_wandb.py - --name replay
+```
+
+For optional cloud tracking, sign in locally, select your own project and explicitly enable network logging. Review your project visibility before sharing any metrics.
+
+```sh
+wandb login
+python integrations/log_wandb.py trialframe-tracking.json --online --project trialframe --name policy-v2
+```
+
+Use `--entity` for a specific workspace. The SDK handles authentication outside the dashboard. Its normal account and run metadata can accompany online runs. The bridge disables code capture, Git inspection, console capture and system statistics. In W&B, compare `baseline/weighted_score`, `candidate/weighted_score`, `evaluation/delta` and `release_passed` across runs.
 
 ## Why the demo blocks a release
 
@@ -159,7 +219,7 @@ The last two fields are optional. An integer `min_judge_score` from 0 to 4 requi
 
 [The Rust library](src/lib.rs) validates suites, applies [five graders](src/metrics.rs) and computes a shared report. [The CLI](src/main.rs) reads files or stdin. [The WebAssembly adapter](src/wasm.rs) exchanges UTF-8 bytes with the [browser](web/engine.mjs). The [interface](web/app.js) handles inspection, filtering, gate changes and downloads.
 
-Imports are processed locally. Only an explicitly confirmed model run sends selected content to an inference endpoint. Reloading clears the comparison. **Export report** offers two downloads. The evaluation report omits prompts, passages, answers, judge reasons and claim text but includes labels, case IDs and scores. The suite export includes original content and current gates so you can reproduce the comparison in CI. Review either file before sharing it.
+Imports are processed locally. Model runs require confirmation before sending selected content to an inference endpoint. Model metadata lookups send only a model ID to Ollama. Optional online tracking runs separately through the Python bridge. Reloading clears the comparison. **Export report** offers two downloads. The evaluation report omits prompts, passages, answers, judge reasons and claim text but includes labels, case IDs and scores. The suite export includes original content and current gates so you can reproduce the comparison in CI. Review either file before sharing it.
 
 [GitHub Actions](.github/workflows/checks.yml) runs Rust formatting, Clippy, unit and integration tests, checks native and WebAssembly reports for equality, and exercises the dashboard in Chrome. The [browser tests](tests/browser.py) also check that importing a file makes no network requests.
 
