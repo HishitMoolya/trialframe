@@ -3,6 +3,7 @@ pub mod evidence;
 mod metrics;
 #[cfg(target_arch = "wasm32")]
 mod wasm;
+pub mod weights;
 
 pub use metrics::Metric;
 use serde::{Deserialize, Serialize};
@@ -18,6 +19,8 @@ pub struct Dataset {
     pub baseline: String,
     pub candidate: String,
     pub cases: Vec<Case>,
+    #[serde(default)]
+    pub weights: weights::Weights,
     #[serde(default)]
     pub gates: Gates,
 }
@@ -113,6 +116,8 @@ pub struct Summary {
 
 #[derive(Serialize)]
 pub struct Report {
+    pub weights: weights::Weights,
+    pub weighted: weights::Comparison,
     pub total: usize,
     pub baseline: Summary,
     pub candidate: Summary,
@@ -301,6 +306,8 @@ pub fn evaluate(data: &Dataset) -> Result<Report, String> {
         blockers.push("Review flagged answers");
     }
     Ok(Report {
+        weights: data.weights.clone(),
+        weighted: weights::compare(&data.weights, g, &rows, &baseline, &candidate)?,
         total: rows.len(),
         baseline,
         candidate,
