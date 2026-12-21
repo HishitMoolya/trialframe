@@ -58,3 +58,12 @@ fn missing_context_is_not_zero_recall() {
     assert!(plain.candidate.audit.mrr.is_none());
     assert!(plain.candidate.audit.mean_score.is_none());
 }
+
+#[test]
+fn recorded_replay_catches_a_street_number_despite_a_city_match() {
+    let report = score_json(include_bytes!("../web/replay.json")).unwrap();
+    let row = &report.rows[1];
+    assert!(row.baseline.passed);
+    assert_eq!(row.baseline.evidence.unmatched_numbers, 1);
+    assert_eq!(row.candidate.evidence.unmatched_numbers, 0);
+}

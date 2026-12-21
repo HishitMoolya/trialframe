@@ -2,11 +2,19 @@
 
 [![Checks](https://github.com/HishitMoolya/trialframe/actions/workflows/checks.yml/badge.svg)](https://github.com/HishitMoolya/trialframe/actions/workflows/checks.yml)
 
-**Compare two AI runs on the same prompts and decide whether to ship a change.** Run models, audit retrieved sources, and compare LLM judgments with deterministic checks in Rust. The browser dashboard runs the engine through WebAssembly, and the command-line tool runs it natively in CI.
+Trialframe compares two AI runs on the same prompts. In the [sample release review](#why-the-demo-blocks-a-release), the candidate passes **54 of 60 checks**, up from 44. One regression still blocks release because the assistant skips an identity check. Inspect the failed case in the browser or run the same Rust scoring engine in CI.
 
 [Open the live dashboard](https://trialframe.onrender.com/) · [Real model replay](https://trialframe.onrender.com/#recorded) · [Live setup](#live-evaluations) · [Scoring](#evaluation-weights) · [Model weights](#model-weights) · [W&B](#weights--biases) · [Input format](#input-format) · [Run locally](#run-locally)
 
 [![Trialframe comparing two versions of a support assistant. The candidate passes 90% of cases but fails a critical check.](docs/dashboard.png)](https://trialframe.onrender.com/)
+
+## Where to start
+
+| Question | Evidence |
+| --- | --- |
+| Why was the release blocked? | [Synthetic release review](#why-the-demo-blocks-a-release) |
+| Can a correct answer contain an unsupported detail? | [Recorded answers](web/replay.json) and [grounding tests](tests/evidence.rs) |
+| How do I gate a deployment? | [CLI exit codes](#use-the-release-checks-in-ci) and [passing example](examples/passing.json) |
 
 ## Replay real model outputs
 
